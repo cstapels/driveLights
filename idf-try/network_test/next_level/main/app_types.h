@@ -84,6 +84,13 @@
 #define HEAD_DISCOVERY_RETRY_DELAY_MS 300
 #define HEAD_UPDATE_DISCOVERY_TIMEOUT_MS 6000
 
+// Animation patterns and head-side random commands
+#define FIRST_EFFECT_PATTERN 1
+#define LAST_EFFECT_PATTERN 21
+#define RANDOM_COLOR_PATTERN_BASE 400
+#define RANDOM_EFFECT_PATTERN 450
+#define RANDOM_EFFECT_SPEED 50
+
 // ============================================================
 // MESSAGE TYPES
 // ============================================================

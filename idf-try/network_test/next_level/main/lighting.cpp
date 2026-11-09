@@ -105,7 +105,7 @@ void update_neopixels(const ThingSpeakData *data)
         gpio_get_level(NEOPIXEL_POWER_PIN)
     );
 
-    if (data->pattern >= 1 && data->pattern <= 21) {
+    if (data->pattern >= FIRST_EFFECT_PATTERN && data->pattern <= LAST_EFFECT_PATTERN) {
         apply_effect(data);
         return;
     }
@@ -183,8 +183,8 @@ void led_update_task(void *parameter)
             send_update_ack(update.message_id);
         } else if (
             has_data &&
-            current_data.pattern >= 1 &&
-            current_data.pattern <= 21 &&
+            current_data.pattern >= FIRST_EFFECT_PATTERN &&
+            current_data.pattern <= LAST_EFFECT_PATTERN &&
             current_data.brightness > 1
         ) {
             update_neopixels(&current_data);
@@ -192,8 +192,8 @@ void led_update_task(void *parameter)
 
         if (
             has_data &&
-            current_data.pattern >= 1 &&
-            current_data.pattern <= 21 &&
+            current_data.pattern >= FIRST_EFFECT_PATTERN &&
+            current_data.pattern <= LAST_EFFECT_PATTERN &&
             current_data.brightness > 1
         ) {
             uint16_t speed = current_data.fxSpeed;

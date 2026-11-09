@@ -3293,6 +3293,38 @@ int extract_json_int(
 // GET LATEST THINGSPEAK DATA
 // ============================================================
 
+static void resolve_random_effect_command(ThingSpeakData *data)
+{
+    uint16_t command = data->pattern;
+
+    if (command == RANDOM_EFFECT_PATTERN) {
+        data->pattern = FIRST_EFFECT_PATTERN +
+            (esp_random() % (LAST_EFFECT_PATTERN - FIRST_EFFECT_PATTERN + 1));
+    } else if (
+        command >= RANDOM_COLOR_PATTERN_BASE + FIRST_EFFECT_PATTERN &&
+        command <= RANDOM_COLOR_PATTERN_BASE + LAST_EFFECT_PATTERN
+    ) {
+        data->pattern = command - RANDOM_COLOR_PATTERN_BASE;
+    } else {
+        return;
+    }
+
+    data->color1 = esp_random() & 0x00FFFFFFU;
+    data->color2 = esp_random() & 0x00FFFFFFU;
+    data->color3 = esp_random() & 0x00FFFFFFU;
+    data->fxSpeed = RANDOM_EFFECT_SPEED;
+
+    printf(
+        "Random command %u resolved to effect %u, colors %06lX %06lX %06lX, speed %u\n",
+        command,
+        data->pattern,
+        (unsigned long)data->color1,
+        (unsigned long)data->color2,
+        (unsigned long)data->color3,
+        data->fxSpeed
+    );
+}
+
 bool read_thingspeak()
 {
     char url[256];
@@ -3542,6 +3574,10 @@ config.timeout_ms = 10000;
             "field8",
             0
         );
+
+    if (DEVICE_ID == HEAD_ID) {
+        resolve_random_effect_command(&data);
+    }
 
 
     // Remember entry only after successful
