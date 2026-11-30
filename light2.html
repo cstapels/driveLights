@@ -114,7 +114,11 @@
 
         <div class="colorPickerContainer">
 
-            <h3>Color 1</h3>
+            <h3>Color 1
+                <label style="font-weight:normal; font-size:14px; margin-left:10px;">
+                    <input type="checkbox" id="randomColor"> Random color
+                </label>
+            </h3>
 
             <div id="picker1"></div>
 
@@ -124,6 +128,329 @@
 
         </div>
 
+
+    </div>
+
+
+
+
+
+    <!-- ============================= -->
+    <!-- BRIGHTNESS -->
+    <!-- ============================= -->
+
+    <div class="slidecontainer">
+
+        <h3>
+            Brightness Value:
+            <span id="demo"></span>
+        </h3>
+
+        <input type="range"
+               min="0"
+               max="100"
+               value="50"
+               class="slider"
+               id="myRange">
+
+    </div>
+
+
+    <!-- ============================= -->
+    <!-- TIME ON -->
+    <!-- ============================= -->
+
+    <div class="slidecontainer">
+
+        <h3>
+            Time on:
+            <span id="theTime"></span>
+        </h3>
+
+        <input type="range"
+               min="0"
+               max="7200"
+               value="600"
+               class="slider"
+               id="timeRange">
+
+    </div>
+
+
+    <!-- ============================= -->
+    <!-- EFFECT -->
+    <!-- ============================= -->
+
+    <h3>Effect: </h3>
+
+    <table>
+
+        <tr width="100%">
+
+            <td width="200" valign="top">
+
+                <input type="radio"
+                       id="solid"
+                       name="efx"
+                       value="0"
+                       checked>
+
+                <label for="solid">Solid</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx1"
+                       name="efx"
+                       value="1">
+
+                <label for="fx1">Fire</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx2"
+                       name="efx"
+                       value="2">
+
+                <label for="fx2">Rainbow (non-rotating)</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx3"
+                       name="efx"
+                       value="3">
+
+                <label for="fx3">Rainbow (rotating)</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx4"
+                       name="efx"
+                       value="4">
+
+                <label for="fx4">Confetti</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx5"
+                       name="efx"
+                       value="5">
+
+                <label for="fx5">Sinelon</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx6"
+                       name="efx"
+                       value="6">
+
+                <label for="fx6">BPM</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx7"
+                       name="efx"
+                       value="7">
+
+                <label for="fx7">Juggle</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx8"
+                       name="efx"
+                       value="8">
+
+                <label for="fx8">Fade</label>
+                <br>
+
+
+            </td>
+
+
+            <td width="200" valign="top">
+
+                <input type="radio"
+                       id="fx9"
+                       name="efx"
+                       value="9">
+
+                <label for="fx9">Flare</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx10"
+                       name="efx"
+                       value="10">
+
+                <label for="fx10">Candy Cane (non-rotating)</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx11"
+                       name="efx"
+                       value="11">
+
+                <label for="fx11">Candy Cane (rotating)</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx12"
+                       name="efx"
+                       value="12">
+
+                <label for="fx12">Mesh Fade</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx13"
+                       name="efx"
+                       value="13">
+
+                <label for="fx13">Mesh Strip Fade</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx14"
+                       name="efx"
+                       value="14">
+
+                <label for="fx14">Mesh Rainbow Solid</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx15"
+                       name="efx"
+                       value="15">
+
+                <label for="fx15">Three Color</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx16"
+                       name="efx"
+                       value="16">
+
+                <label for="fx16">Rain</label>
+                <br>
+
+
+            </td>
+
+
+            <td width="200" valign="top">
+
+                <input type="radio"
+                       id="fx17"
+                       name="efx"
+                       value="17">
+
+                <label for="fx17">Center Glow</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx18"
+                       name="efx"
+                       value="18">
+
+                <label for="fx18">Ocean Swell</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx19"
+                       name="efx"
+                       value="19">
+
+                <label for="fx19">Color Drift</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx20"
+                       name="efx"
+                       value="20">
+
+                <label for="fx20">Northern Lights</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fx21"
+                       name="efx"
+                       value="21">
+
+                <label for="fx21">Ember Glow</label>
+                <br>
+
+
+                <input type="radio"
+                       id="fxRandom"
+                       name="efx"
+                       value="450">
+
+                <label for="fxRandom">Random Effect</label>
+                <br>
+
+            </td>
+
+
+        </tr>
+
+    </table>
+
+
+    <!-- ============================= -->
+    <!-- EFFECT SPEED -->
+    <!-- ============================= -->
+
+    <div class="slidecontainer">
+
+        <h3>
+            Effect Speed:
+            <span id="fxSpeedLabel"></span>
+        </h3>
+
+
+        <input type="range"
+               min="1"
+               max="100"
+               value="50"
+               class="slider"
+               id="fxSpeed">
+
+    </div>
+
+
+    <h5>Sumbittity do dah</h5>
+
+
+    <input type="submit"
+           value="Set Lights"
+           onclick="submit()"
+           style="height:50px; width:150px"
+           id="submitButton">
+
+
+    <!-- ============================= -->
+    <!-- COLOR 2 & 3 (below Set Lights) -->
+    <!-- ============================= -->
+
+    <div class="colorPickers">
 
         <div class="colorPickerContainer">
 
@@ -151,6 +478,7 @@
     </div>
 
 
+    <!-- IRO pickers init (needs all three picker divs above) -->
     <script>
 
         // =============================
@@ -252,301 +580,6 @@
         updateColorValues();
 
     </script>
-
-
-    <!-- ============================= -->
-    <!-- BRIGHTNESS -->
-    <!-- ============================= -->
-
-    <div class="slidecontainer">
-
-        <h3>
-            Brightness Value:
-            <span id="demo"></span>
-        </h3>
-
-        <input type="range"
-               min="0"
-               max="100"
-               value="50"
-               class="slider"
-               id="myRange">
-
-    </div>
-
-
-    <!-- ============================= -->
-    <!-- TIME ON -->
-    <!-- ============================= -->
-
-    <div class="slidecontainer">
-
-        <h3>
-            Time on:
-            <span id="theTime"></span>
-        </h3>
-
-        <input type="range"
-               min="0"
-               max="7200"
-               value="600"
-               class="slider"
-               id="timeRange">
-
-    </div>
-
-
-    <!-- ============================= -->
-    <!-- EFFECT -->
-    <!-- ============================= -->
-
-    <h3>Effect: </h3>
-
-    <table>
-
-        <tr width="100%">
-
-            <td width="200">
-
-                <input type="radio"
-                       id="solid"
-                       name="efx"
-                       value="0"
-                       checked>
-
-                <label for="solid">Solid</label>
-                <br>
-
-
-                <input type="radio"
-                       id="Fire"
-                       name="efx"
-                       value="1">
-
-                <label for="Fire">Fire</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx2"
-                       name="efx"
-                       value="2">
-
-                <label for="fx2">Rainbow</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx3"
-                       name="efx"
-                       value="3">
-
-                <label for="fx3">rainbowWithGlitter</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx4"
-                       name="efx"
-                       value="4">
-
-                <label for="fx4">confetti</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx5"
-                       name="efx"
-                       value="5">
-
-                <label for="fx5">sinelon</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx6"
-                       name="efx"
-                       value="6">
-
-                <label for="fx6">bpm</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx7"
-                       name="efx"
-                       value="7">
-
-                <label for="fx7">juggle</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx8"
-                       name="efx"
-                       value="8">
-
-                <label for="fx8">fader</label>
-                <br>
-
-            </td>
-
-
-            <td width="200" valign="top">
-
-                <input type="radio"
-                       id="fx9"
-                       name="efx"
-                       value="9">
-
-                <label for="fx9">Flares</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx10"
-                       name="efx"
-                       value="10">
-
-                <label for="fx10">candy cane</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx11"
-                       name="efx"
-                       value="11">
-
-                <label for="fx11">candy cane wrg</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx12"
-                       name="efx"
-                       value="12">
-
-                <label for="fx12">Delay Fader</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx13"
-                       name="efx"
-                       value="13">
-
-                <label for="fx13">Bright Step</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx14"
-                       name="efx"
-                       value="14">
-
-                <label for="fx14">Dual Fade</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx15"
-                       name="efx"
-                       value="15">
-
-                <label for="fx15">Three Color Step</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx16"
-                       name="efx"
-                       value="16">
-
-                <label for="fx16">Rain</label>
-                <br>
-
-            </td>
-<td width="200" valign="top">
-
-
-                <input type="radio"
-                       id="fx16"
-                       name="efx"
-                       value="16">
-
-                <label for="fx16">Center Glow</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx17"
-                       name="efx"
-                       value="17">
-
-                <label for="fx17">Ocean Swell</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx18"
-                       name="efx"
-                       value="18">
-
-                <label for="fx18">Color Drift</label>
-                <br>
-
-
-                <input type="radio"
-                       id="fx19"
-                       name="efx"
-                       value="19">
-
-                <label for="fx19">Northern Lights</label>
-                <br>
-				                <input type="radio"
-                       id="fx20"
-                       name="efx"
-                       value="20">
-
-                <label for="fx19">Ember Glow</label>
-                <br>
-</td>
-
-        </tr>
-
-    </table>
-
-
-    <!-- ============================= -->
-    <!-- EFFECT SPEED -->
-    <!-- ============================= -->
-
-    <div class="slidecontainer">
-
-        <h3>
-            Effect Speed:
-            <span id="fxSpeedLabel"></span>
-        </h3>
-
-
-        <input type="range"
-               min="1"
-               max="100"
-               value="50"
-               class="slider"
-               id="fxSpeed">
-
-    </div>
-
-
-    <h5>Sumbittity do dah</h5>
-
-
-    <input type="submit"
-           value="Set Lights"
-           onclick="submit()"
-           style="height:50px; width:150px"
-           id="submitButton">
 
 
     <!-- ============================= -->
@@ -732,6 +765,42 @@
                 timeOn.value;
 
 
+            // =============================
+            // RANDOM COLOR / RANDOM EFFECT
+            // =============================
+            //
+            // Random effect: pattern 450, every color = 20
+            // Random color:  every color = 10, pattern + 400
+            //
+            // Random effect wins if both are active.
+
+            var baseEffect = effectNum;   // used for button border only
+
+            var randomEffect =
+                document.getElementById("fxRandom").checked;
+
+            var randomColor =
+                document.getElementById("randomColor").checked;
+
+            if (randomEffect) {
+
+                effectNum = 450;
+                color1 = 20;
+                color2 = 20;
+                color3 = 20;
+
+            }
+
+            else if (randomColor) {
+
+                effectNum = effectNum + 400;
+                color1 = 10;
+                color2 = 10;
+                color3 = 10;
+
+            }
+
+
             // Make button Color 1
 
             myButton.style.backgroundColor =
@@ -739,7 +808,7 @@
 
 
             myButton.style.borderWidth =
-                effectNum.toString() + "px";
+                (randomEffect ? 0 : baseEffect).toString() + "px";
 
 
             var sleepTime = 0;

@@ -210,6 +210,18 @@ typedef struct {
     TickType_t last_seen;
 } NeighborSignal;
 
+enum StatusUploadType {
+    STATUS_UPLOAD_DEVICE,
+    STATUS_UPLOAD_HEAD,
+    STATUS_UPLOAD_ANIMATION
+};
+
+typedef struct {
+    StatusUploadType type;
+    MeshMessage message;
+    TickType_t animation_end;
+} StatusUpload;
+
 QueueHandle_t rx_queue;
 QueueHandle_t status_queue;
 QueueHandle_t led_queue;
@@ -242,7 +254,8 @@ bool write_status_to_thingspeak(
     const MeshMessage *msg
 );
 
-void write_head_status_to_status_channel();
+bool write_head_status_to_status_channel();
+bool write_animation_status_to_thingspeak(const ThingSpeakData *data);
 
 esp_err_t status_http_event(
     esp_http_client_event_t *evt
@@ -280,43 +293,87 @@ void status_upload_task(
     void *parameter
 )
 {
-    MeshMessage msg;
+    StatusUpload upload;
+    bool animation_active = false;
+    TickType_t animation_end = 0;
 
     while (1) {
-        if (
-            xQueueReceive(
-                status_queue,
-                &msg,
-                portMAX_DELAY
-            ) == pdTRUE
-        ) {
-            bool uploaded = false;
+        TickType_t wait_ticks = portMAX_DELAY;
+        bool have_upload = false;
+        if (animation_active) {
+            TickType_t now = xTaskGetTickCount();
+            if ((int32_t)(now - animation_end) >= 0) {
+                upload = {};
+                upload.type = STATUS_UPLOAD_ANIMATION;
+                animation_active = false;
+                have_upload = true;
+            } else {
+                wait_ticks = animation_end - now;
+            }
+        }
 
-            for (int attempt = 1;
-                 attempt <= STATUS_UPLOAD_RETRIES && !uploaded;
-                 attempt++) {
-                uploaded = write_status_to_thingspeak(&msg);
+        if (!have_upload &&
+            xQueueReceive(status_queue, &upload, wait_ticks) != pdTRUE) {
+            upload = {};
+            upload.type = STATUS_UPLOAD_ANIMATION;
+            animation_active = false;
+        }
 
-                if (!uploaded && attempt < STATUS_UPLOAD_RETRIES) {
-                    printf(
-                        "Retrying ThingSpeak status upload for Device %d "
-                        "(attempt %d/%d)\n",
-                        msg.source_id,
-                        attempt + 1,
-                        STATUS_UPLOAD_RETRIES
-                    );
-                    vTaskDelay(
-                        pdMS_TO_TICKS(STATUS_UPLOAD_INTERVAL_MS)
-                    );
-                }
+        if (upload.type == STATUS_UPLOAD_ANIMATION) {
+            animation_active =
+                upload.animation_end != 0 &&
+                (int32_t)(xTaskGetTickCount() - upload.animation_end) < 0;
+            animation_end = upload.animation_end;
+            if (!animation_active) {
+                upload.message.thingspeak = {};
+            }
+        }
+
+        bool uploaded = false;
+        for (int attempt = 1;
+             attempt <= STATUS_UPLOAD_RETRIES && !uploaded;
+             attempt++) {
+            if (upload.type == STATUS_UPLOAD_ANIMATION &&
+                animation_active &&
+                (int32_t)(xTaskGetTickCount() - animation_end) >= 0) {
+                animation_active = false;
+                upload.message.thingspeak = {};
+            }
+            if (upload.type == STATUS_UPLOAD_DEVICE) {
+                uploaded = write_status_to_thingspeak(&upload.message);
+            } else if (upload.type == STATUS_UPLOAD_HEAD) {
+                uploaded = write_head_status_to_status_channel();
+            } else {
+                uploaded = write_animation_status_to_thingspeak(
+                    &upload.message.thingspeak
+                );
             }
 
-            if (uploaded) {
+            if (!uploaded && attempt < STATUS_UPLOAD_RETRIES) {
+                printf(
+                    "Retrying ThingSpeak status upload (attempt %d/%d)\n",
+                    attempt + 1,
+                    STATUS_UPLOAD_RETRIES
+                );
                 vTaskDelay(
                     pdMS_TO_TICKS(STATUS_UPLOAD_INTERVAL_MS)
                 );
             }
         }
+
+        if (!uploaded) {
+            printf("ThingSpeak status upload failed after %d attempts\n",
+                   STATUS_UPLOAD_RETRIES);
+        } else {
+            vTaskDelay(pdMS_TO_TICKS(STATUS_UPLOAD_INTERVAL_MS));
+        }
+    }
+}
+
+void queue_upload(const StatusUpload *upload)
+{
+    if (xQueueSend(status_queue, upload, pdMS_TO_TICKS(1000)) != pdTRUE) {
+        printf("Status upload queue full\n");
     }
 }
 
@@ -324,17 +381,10 @@ void queue_status_upload(
     const MeshMessage *msg
 )
 {
-    if (
-        xQueueSend(
-            status_queue,
-            msg,
-            pdMS_TO_TICKS(1000)
-        ) != pdTRUE
-    ) {
-        printf(
-            "Status upload queue full\n"
-        );
-    }
+    StatusUpload upload = {};
+    upload.type = STATUS_UPLOAD_DEVICE;
+    upload.message = *msg;
+    queue_upload(&upload);
 }
 
 void start_diagnostic_collection(
@@ -3094,7 +3144,68 @@ bool write_status_to_thingspeak(
     return accepted;
 }
 
-void write_head_status_to_status_channel()
+bool write_animation_status_to_thingspeak(const ThingSpeakData *data)
+{
+    char url[256];
+    char colors[21];
+    int wifi_rssi = -127;
+    wifi_ap_record_t ap_info = {};
+    esp_err_t wifi_err = esp_wifi_sta_get_ap_info(&ap_info);
+    if (wifi_err == ESP_OK) {
+        wifi_rssi = ap_info.rssi;
+    } else {
+        printf("Could not read head Wi-Fi RSSI: %s\n", esp_err_to_name(wifi_err));
+    }
+
+    if (data->pattern == 0) {
+        snprintf(colors, sizeof(colors), "0");
+    } else {
+        snprintf(
+            colors, sizeof(colors), "%06lX-%06lX-%06lX",
+            (unsigned long)(data->color1 & 0xFFFFFFU),
+            (unsigned long)(data->color2 & 0xFFFFFFU),
+            (unsigned long)(data->color3 & 0xFFFFFFU)
+        );
+    }
+    snprintf(
+        url, sizeof(url),
+        "https://api.thingspeak.com/update?"
+        "api_key=%s&field2=%d&field3=%d&field4=%u&field6=%s&field7=%u",
+        STATUS_THINGSPEAK_API_KEY, wifi_rssi, HEAD_ID,
+        read_battery_level(), colors, data->pattern
+    );
+
+    esp_http_client_config_t config = {};
+    config.url = url;
+    config.method = HTTP_METHOD_GET;
+    config.event_handler = status_http_event;
+    config.crt_bundle_attach = esp_crt_bundle_attach;
+    config.timeout_ms = 10000;
+
+    esp_http_client_handle_t client = esp_http_client_init(&config);
+    if (!client) {
+        printf("Could not initialize animation status client\n");
+        return false;
+    }
+
+    status_http_response_length = 0;
+    status_http_response[0] = '\0';
+    esp_err_t err = esp_http_client_perform(client);
+    if (err != ESP_OK) {
+        printf("Animation status HTTP error: %s\n", esp_err_to_name(err));
+        esp_http_client_cleanup(client);
+        return false;
+    }
+
+    int status = esp_http_client_get_status_code(client);
+    long entry_id = strtol(status_http_response, NULL, 10);
+    printf("Animation status write: pattern=%u HTTP=%d entry=%ld\n",
+           data->pattern, status, entry_id);
+    esp_http_client_cleanup(client);
+    return status >= 200 && status < 300 && entry_id > 0;
+}
+
+bool write_head_status_to_status_channel()
 {
     time_t now = time(NULL);
     uint16_t battery = read_battery_level();
@@ -3153,9 +3264,11 @@ void write_head_status_to_status_channel()
         printf(
             "Could not initialize main channel status client\n"
         );
-        return;
+        return false;
     }
 
+    status_http_response_length = 0;
+    status_http_response[0] = '\0';
     esp_err_t err =
         esp_http_client_perform(client);
 
@@ -3165,16 +3278,21 @@ void write_head_status_to_status_channel()
             esp_err_to_name(err)
         );
         esp_http_client_cleanup(client);
-        return;
+        return false;
     }
 
+    int status = esp_http_client_get_status_code(client);
+    long entry_id = strtol(status_http_response, NULL, 10);
     printf(
-        "Head status written to status channel %d: %s\n",
+        "Head status write to channel %d: %s HTTP=%d entry=%ld\n",
         STATUS_THINGSPEAK_CHANNEL_ID,
-        status_text
+        status_text,
+        status,
+        entry_id
     );
 
     esp_http_client_cleanup(client);
+    return status >= 200 && status < 300 && entry_id > 0;
 }
 
 void head_status_task(
@@ -3186,7 +3304,9 @@ void head_status_task(
     );
 
     while (1) {
-        write_head_status_to_status_channel();
+        StatusUpload upload = {};
+        upload.type = STATUS_UPLOAD_HEAD;
+        queue_upload(&upload);
 
         vTaskDelay(
             pdMS_TO_TICKS(HEAD_STATUS_INTERVAL_MS)
@@ -3591,6 +3711,7 @@ config.timeout_ms = 10000;
         data;
 
 
+    TickType_t command_power_off_at = 0;
     if (
         DEVICE_ID == HEAD_ID &&
         data.brightness > 1
@@ -3598,6 +3719,7 @@ config.timeout_ms = 10000;
         hold_power_for_ms(
             (uint32_t)data.timeOn * 1000U
         );
+        command_power_off_at = power_off_at;
 
         if (network_state == NETWORK_DISCOVERY) {
             TickType_t mesh_ready_deadline =
@@ -3636,6 +3758,24 @@ config.timeout_ms = 10000;
     send_thingspeak_update(
         &data
     );
+
+    if (DEVICE_ID == HEAD_ID) {
+        StatusUpload upload = {};
+        upload.type = STATUS_UPLOAD_ANIMATION;
+        if (data.brightness > 1 && data.timeOn > 0 &&
+            data.pattern >= FIRST_EFFECT_PATTERN &&
+            data.pattern <= LAST_EFFECT_PATTERN) {
+            upload.message.thingspeak = data;
+            upload.animation_end = command_power_off_at;
+            TickType_t remote_end =
+                xTaskGetTickCount() + pdMS_TO_TICKS(MAX_REMOTE_ANIMATION_MS);
+            if (upload.animation_end != 0 &&
+                (int32_t)(upload.animation_end - remote_end) > 0) {
+                upload.animation_end = remote_end;
+            }
+        }
+        queue_upload(&upload);
+    }
 
 
     if (
@@ -3912,7 +4052,7 @@ extern "C" void app_main(void)
         status_queue =
             xQueueCreate(
             STATUS_QUEUE_SIZE,
-                sizeof(MeshMessage)
+                sizeof(StatusUpload)
             );
 
         if (!status_queue) {
@@ -3922,6 +4062,9 @@ extern "C" void app_main(void)
             return;
         }
 
+        StatusUpload initial_status = {};
+        initial_status.type = STATUS_UPLOAD_ANIMATION;
+        queue_upload(&initial_status);
 
         network_state =
             NETWORK_STARTING;
